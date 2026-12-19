@@ -4,16 +4,21 @@ import {
   objectValidator,
   positiveInteger,
   positiveNumber,
+  stringUnion,
   stringValue,
   type Validator,
 } from "../../../shared/validation/index.js";
 
 const DEFAULT_BYTES_PER_DEVICE = 1024 ** 3;
+const REDROID_GPU_MODES = ["auto", "guest", "host"] as const;
+
+export type RedroidGpuMode = (typeof REDROID_GPU_MODES)[number];
 
 export interface RedroidSettings {
   readonly bytesPerDevice: number;
   readonly context?: string;
   readonly cpus?: number;
+  readonly gpu?: RedroidGpuMode;
   readonly host?: string;
   readonly memoryMiB?: number;
 }
@@ -67,6 +72,7 @@ export const redroidDriverConfig: DriverConfigEntry<{ readonly redroid: RedroidS
       bytesPerDevice: positiveInteger,
       context: contextName,
       cpus: positiveNumber,
+      gpu: stringUnion(REDROID_GPU_MODES),
       host: engineHost,
       memoryMiB,
     }),

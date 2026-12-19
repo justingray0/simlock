@@ -19,6 +19,7 @@ import type { ProcessRunner } from "../../../ports/process/index.js";
 import type { Filesystem } from "../../../ports/filesystem/index.js";
 import type { TcpListenerFactory, TcpProbe, TcpStreamConnector } from "../../../ports/tcp/index.js";
 import type { AndroidBackend } from "../backend.js";
+import type { RedroidGpuMode } from "./definition.js";
 import type { RedroidDriverData } from "./device-data.js";
 import { createRedroidComponents } from "./components.js";
 import { CONTAINER_LIST_FORMAT, Docker, parseContainerRows, verifyEngine } from "./docker.js";
@@ -148,6 +149,8 @@ export interface RedroidBackendOptions {
   readonly tcpStreamConnector?: TcpStreamConnector;
   /** why: the worker's `android.dnsServers`; Android in a Redroid container takes its DNS only from boot arguments, never from the container's own resolver. */
   readonly dnsServers?: readonly string[];
+  /** why: the operator's `android.redroid.gpu`; passed as `androidboot.redroid_gpu_mode` when set, leaving Redroid's default when unset. */
+  readonly gpu?: RedroidGpuMode;
   /** why: I9: the operator's `android.redroid.cpus` and `memoryMiB`, passed to `docker create` when set. */
   readonly limits?: { readonly cpus?: number | undefined; readonly memoryMiB?: number | undefined };
   /** why: tunnels listen on the worker's loopback, so the backend offers them only with a listener factory. */
@@ -309,6 +312,7 @@ export function createRedroidBackend(options: RedroidBackendOptions): AndroidBac
         `androidboot.redroid_width=${screen.width}`,
         `androidboot.redroid_height=${screen.height}`,
         `androidboot.redroid_dpi=${screen.dpi}`,
+        ...(options.gpu === undefined ? [] : [`androidboot.redroid_gpu_mode=${options.gpu}`]),
         ...dnsBootArgs(options.dnsServers),
       ]);
       return { created: result, port: taken };

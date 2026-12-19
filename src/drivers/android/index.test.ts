@@ -638,4 +638,15 @@ describe("AndroidDriver redroidBackendOptions", () => {
     expect(withServers.redroidBackendOptions().dnsServers).toStrictEqual(["10.0.0.53", "fd00::53"]);
     expect("dnsServers" in unset.redroidBackendOptions()).toBe(false);
   });
+  it("carries android.redroid.gpu when set, and omits it when unset", async () => {
+    const withGpu = await createDriver(await androidFilesystem(), new EmulatorExitingRunner([]), {
+      redroid: { bytesPerDevice: 1, gpu: "host" },
+    });
+    const unset = await createDriver(await androidFilesystem(), new EmulatorExitingRunner([]), {
+      redroid: { bytesPerDevice: 1 },
+    });
+
+    expect(withGpu.redroidBackendOptions().gpu).toBe("host");
+    expect("gpu" in unset.redroidBackendOptions()).toBe(false);
+  });
 });

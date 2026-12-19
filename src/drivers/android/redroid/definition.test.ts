@@ -42,12 +42,16 @@ describe("the android.redroid settings", () => {
       [{ context: "a".repeat(64) }, { context: "a".repeat(64) }],
       [{ host: `tcp://${"a".repeat(506)}` }, { host: `tcp://${"a".repeat(506)}` }],
       [{ host: "npipe:////./pipe/docker_engine" }, { host: "npipe:////./pipe/docker_engine" }],
+      [{ gpu: "auto" }, { gpu: "auto" }],
+      [{ gpu: "guest" }, { gpu: "guest" }],
+      [{ gpu: "host" }, { gpu: "host" }],
       [{ memoryMiB: 512 }, { memoryMiB: 512 }],
       [{ cpus: 0.5 }, { cpus: 0.5 }],
     ];
     for (const [written, expected] of atTheBound) {
       await expect(load(written), JSON.stringify(written)).resolves.toMatchObject(expected);
     }
+    expect("gpu" in (await load({}))).toBe(false);
 
     const refused: readonly (readonly [unknown, string])[] = [
       [
@@ -59,6 +63,9 @@ describe("the android.redroid settings", () => {
       [{ host: "http://x" }, 'Invalid config value for "android.redroid.host"'],
       [{ host: `tcp://${"a".repeat(512)}` }, 'Invalid config value for "android.redroid.host"'],
       [{ cpus: 0 }, 'Invalid config value for "android.redroid.cpus"'],
+      [{ gpu: "" }, 'Invalid config value for "android.redroid.gpu"'],
+      [{ gpu: "swiftshader" }, 'Invalid config value for "android.redroid.gpu"'],
+      [{ gpu: 1 }, 'Invalid config value for "android.redroid.gpu"'],
       [{ memoryMiB: 511 }, 'Invalid config value for "android.redroid.memoryMiB"'],
       [{ memoryMiB: 600.5 }, 'Invalid config value for "android.redroid.memoryMiB"'],
       [{ bytesPerDevice: 0 }, 'Invalid config value for "android.redroid.bytesPerDevice"'],

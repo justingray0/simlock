@@ -529,6 +529,31 @@ describe("an agent leases Redroid: simlock takes a free port of the range, creat
     expect(unset).toMatch(new RegExp(`${screen}$`));
     expect(unset).not.toContain("redroid_net_");
   });
+
+  it("passes android.redroid.gpu as androidboot.redroid_gpu_mode when set, and none when unset", async () => {
+    const createdWith = async (channels: Partial<RedroidBackendOptions>): Promise<string> => {
+      const runner = new AnsweringRunner((call) =>
+        call.startsWith("docker inspect") ? { stdout: "created 0 sha256:bb" } : {},
+      );
+      await backendOver(runner, new FakeTcpProbe(), channels).provision(spec);
+      return createdCall(runner);
+    };
+    const screen =
+      "androidboot.redroid_width=1080 androidboot.redroid_height=2400 androidboot.redroid_dpi=420";
+
+    for (const gpu of ["auto", "guest", "host"] as const) {
+      expect(await createdWith({ gpu })).toMatch(
+        new RegExp(`${screen} androidboot\\.redroid_gpu_mode=${gpu}$`),
+      );
+    }
+    expect(await createdWith({ gpu: "host", dnsServers: ["10.0.0.53"] })).toMatch(
+      new RegExp(
+        `${screen} androidboot\\.redroid_gpu_mode=host androidboot\\.redroid_net_ndns=1 androidboot\\.redroid_net_dns1=10\\.0\\.0\\.53$`,
+      ),
+    );
+    const unset = await createdWith({});
+    expect(unset).not.toContain("redroid_gpu_mode");
+  });
 });
 
 describe("every Redroid engine and probe call carries the bound of I7", () => {

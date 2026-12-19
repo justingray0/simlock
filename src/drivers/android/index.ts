@@ -100,7 +100,7 @@ import {
   type RedroidBackendOptions,
   type RedroidTunnels,
 } from "./redroid/index.js";
-import type { RedroidSettings } from "./redroid/definition.js";
+import type { RedroidGpuMode, RedroidSettings } from "./redroid/definition.js";
 import { createAndroidScreenCapture, type ScreenTarget } from "./screen/index.js";
 import { emulatorScreenTarget } from "./screen-target.js";
 import { type AndroidSdkPaths, locateSdk } from "./sdk-paths.js";
@@ -617,9 +617,9 @@ export class AndroidDriver implements Driver {
   /** why: ADR 0102 §1: the Redroid backend runs on this driver's adb, adb server, clock and ports, so the factory that starts it asks for them here and the SDK is found once. */
   redroidBackendOptions(): RedroidBackendOptions {
     const options = this.#options;
-    const { context, cpus, host, memoryMiB } = options.redroid ?? {};
+    const { context, cpus, gpu, host, memoryMiB } = options.redroid ?? {};
     const dnsServers = dnsServerList(options.config?.dnsServers);
-    return {
+    const result: RedroidBackendOptions = {
       adb: this.#adbPath,
       adbServerPort: this.#adbServerPort,
       baseEnv: options.env,
@@ -629,21 +629,15 @@ export class AndroidDriver implements Driver {
         ...(context === undefined ? {} : { context }),
         ...(host === undefined ? {} : { host }),
       },
-      ...(options.scrcpyServerPath === undefined
-        ? {}
-        : { filesystem: options.filesystem, scrcpyServerPath: options.scrcpyServerPath }),
       idGenerator: idGeneratorFor(options),
       instanceId: options.instanceId,
       limits: { cpus, memoryMiB },
-      ...(dnsServers === undefined ? {} : { dnsServers }),
       processRunner: options.processRunner,
       tcpProbe: options.tcpProbe,
       tunnels: this.#redroidTunnels,
-      ...(options.tcpListener === undefined ? {} : { tcpListener: options.tcpListener }),
-      ...(options.tcpStreamConnector === undefined
-        ? {}
-        : { tcpStreamConnector: options.tcpStreamConnector }),
+      ...redroidOptionalOptions(options, gpu, dnsServers),
     };
+    return result;
   }
 
   readonly passthroughTools = ANDROID_PASSTHROUGH_TOOLS;
@@ -1061,6 +1055,24 @@ function idGeneratorFor(options: AndroidDriverOptions): IdGenerator {
 
 function bootTimeoutFor(options: AndroidDriverOptions): number {
   return options.config?.bootTimeoutMs ?? DEFAULT_BOOT_TIMEOUT_MS;
+}
+
+function redroidOptionalOptions(
+  options: AndroidDriverOptions,
+  gpu: RedroidGpuMode | undefined,
+  dnsServers: readonly string[] | undefined,
+): Partial<RedroidBackendOptions> {
+  return {
+    ...(options.scrcpyServerPath === undefined
+      ? {}
+      : { filesystem: options.filesystem, scrcpyServerPath: options.scrcpyServerPath }),
+    ...(gpu === undefined ? {} : { gpu }),
+    ...(dnsServers === undefined ? {} : { dnsServers }),
+    ...(options.tcpListener === undefined ? {} : { tcpListener: options.tcpListener }),
+    ...(options.tcpStreamConnector === undefined
+      ? {}
+      : { tcpStreamConnector: options.tcpStreamConnector }),
+  };
 }
 
 /**

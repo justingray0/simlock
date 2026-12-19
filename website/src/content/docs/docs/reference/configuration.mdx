@@ -158,6 +158,7 @@ Warm targets and class requests do not download. A gateway also applies its own 
 | `android.redroid.context` | Not set | Docker context for the Redroid backend; do not set with `android.redroid.host`. |
 | `android.redroid.host` | Not set | Docker engine URL for Redroid; do not set with `android.redroid.context`. |
 | `android.redroid.cpus` | No limit | CPU limit per Redroid container. |
+| `android.redroid.gpu` | Redroid default | GPU mode for Redroid containers (`auto`, `guest`, or `host`). |
 | `android.redroid.memoryMiB` | No limit | Memory limit per Redroid container in MiB. |
 | `android.redroid.bytesPerDevice` | `1073741824` (1 GiB) | RAM counted per Redroid device for capacity. |
 | `drivers.ios.deviceRoot` | `~/.simlock/devices/ios` | Folder for Simlock's iOS simulators. |
